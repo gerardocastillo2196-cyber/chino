@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Panel Administrativo - Microcréditos Fundación (Guatemala)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+    body { font-family: 'Plus Jakarta Sans', sans-serif; }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800">
+  <div class="min-h-screen flex flex-col">
+    <!-- Navbar Superior -->
+    <header class="bg-slate-900 text-white border-b border-slate-800 sticky top-0 z-50">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+        <div class="flex items-center space-x-3">
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-emerald-500 to-teal-400 flex items-center justify-center text-white shadow-lg">
+            <i class="fa-solid fa-hand-holding-dollar text-xl"></i>
+          </div>
+          <div>
+            <h1 class="text-base font-bold tracking-tight">Fundación de Desarrollo Comunitario</h1>
+            <p class="text-xs text-slate-400">Panel Central de Microcréditos a Cooperativas de Mujeres</p>
+          </div>
+        </div>
+
+        <div class="flex items-center space-x-4">
+          <div class="hidden sm:flex items-center space-x-2 text-xs bg-slate-800 px-3 py-1.5 rounded-full border border-slate-700">
+            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+            <span class="text-slate-300">Servidor Rust & MySQL Activo</span>
+          </div>
+          <button onclick="cargarDatos()" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold px-3 py-2 rounded-lg flex items-center gap-1.5 shadow transition-colors">
+            <i class="fa-solid fa-arrows-rotate"></i> Actualizar
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Contenedor Principal -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 flex-1 w-full space-y-8">
+      
+      <!-- Métricas Globales (Dashboard Stats) -->
+      <section>
+        <h2 class="text-sm font-semibold text-slate-500 uppercase tracking-wider mb-4">Métricas del Programa de Crédito</h2>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5" id="stats-grid">
+          <!-- Tarjeta 1 -->
+          <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex items-center justify-between">
+            <div>
+              <p class="text-xs font-medium text-slate-500">Sociedades Comunitarias</p>
+              <h3 class="text-2xl font-extrabold text-slate-900 mt-1" id="stat-sociedades">-</h3>
+              <p class="text-[11px] text-emerald-600 font-medium mt-1"><i class="fa-solid fa-check"></i> En territorio</p>
+            </div>
+            <div class="w-12 h-12 bg-blue-50 text-blue-600 rounded-xl flex items-center justify-center text-xl">
+              <i class="fa-solid fa-people-roof"></i>
+            </div>
+          </div>
+
+          <!-- Tarjeta 2 -->
+          <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex items-center justify-between">
+            <div>
+              <p class="text-xs font-medium text-slate-500">Socias Registradas</p>
+              <h3 class="text-2xl font-extrabold text-slate-900 mt-1" id="stat-socias">-</h3>
+              <p class="text-[11px] text-emerald-600 font-medium mt-1"><i class="fa-solid fa-user-group"></i> Con expediente</p>
+            </div>
+            <div class="w-12 h-12 bg-emerald-50 text-emerald-600 rounded-xl flex items-center justify-center text-xl">
+              <i class="fa-solid fa-person-dress"></i>
+            </div>
+          </div>
+
+          <!-- Tarjeta 3 -->
+          <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex items-center justify-between">
+            <div>
+              <p class="text-xs font-medium text-slate-500">Monto Total Solicitado</p>
+              <h3 class="text-2xl font-extrabold text-slate-900 mt-1" id="stat-monto">Q 0.00</h3>
+              <p class="text-[11px] text-slate-500 font-medium mt-1">Presupuestos A, B y C</p>
+            </div>
+            <div class="w-12 h-12 bg-amber-50 text-amber-600 rounded-xl flex items-center justify-center text-xl">
+              <i class="fa-solid fa-coins"></i>
+            </div>
+          </div>
+
+          <!-- Tarjeta 4 -->
+          <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex items-center justify-between">
+            <div>
+              <p class="text-xs font-medium text-slate-500">Dictamen Preliminar Viable</p>
+              <h3 class="text-2xl font-extrabold text-emerald-600 mt-1" id="stat-viables">-</h3>
+              <p class="text-[11px] text-slate-500 font-medium mt-1">Cumplen criterios Anexo 5D2</p>
+            </div>
+            <div class="w-12 h-12 bg-teal-50 text-teal-600 rounded-xl flex items-center justify-center text-xl">
+              <i class="fa-solid fa-chart-line"></i>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Tabla de Sociedades Comunitarias Recibidas desde Campo -->
+      <section class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="p-5 border-b border-slate-100 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+          <div>
+            <h3 class="text-base font-bold text-slate-900">Sociedades Comunitarias en Seguimiento</h3>
+            <p class="text-xs text-slate-500 mt-0.5">Grupos organizados evaluados por los promotores en campo</p>
+          </div>
+          <div class="flex items-center space-x-2 w-full sm:w-auto">
+            <input type="text" id="filtro-busqueda" oninput="filtrarTabla()" placeholder="Filtrar por sociedad o comunidad..." class="text-xs border border-slate-300 rounded-lg px-3 py-2 w-full sm:w-64 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+          </div>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-xs">
+            <thead class="bg-slate-50 text-slate-600 font-semibold border-b border-slate-200">
+              <tr>
+                <th class="px-5 py-3.5">Sociedad Comunitaria</th>
+                <th class="px-5 py-3.5">Comunidad</th>
+                <th class="px-5 py-3.5">Municipio / Depto</th>
+                <th class="px-5 py-3.5">Fecha Visita</th>
+                <th class="px-5 py-3.5 text-center">Socias</th>
+                <th class="px-5 py-3.5 text-center">Estado Sync</th>
+                <th class="px-5 py-3.5 text-right">Acción</th>
+              </tr>
+            </thead>
+            <tbody id="tabla-sociedades-body" class="divide-y divide-slate-100">
+              <tr>
+                <td colspan="7" class="px-5 py-8 text-center text-slate-400">
+                  <i class="fa-solid fa-spinner fa-spin text-lg mb-2"></i>
+                  <p>Cargando información del servidor...</p>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- Modal de Expediente de Socia -->
+    <div id="modal-expediente" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+      <div class="bg-white rounded-2xl shadow-2xl max-w-2xl w-full max-h-[90vh] flex flex-col overflow-hidden animate-fade-in">
+        <div class="p-5 border-b border-slate-200 flex justify-between items-center bg-slate-50">
+          <div>
+            <h3 class="text-base font-bold text-slate-900" id="modal-socia-nombre">Expediente de la Socia</h3>
+            <p class="text-xs text-slate-500" id="modal-socia-sub">Detalle de solicitud de crédito Anexo 5D2</p>
+          </div>
+          <button onclick="cerrarModal()" class="text-slate-400 hover:text-slate-600 p-2 text-base">
+            <i class="fa-solid fa-xmark"></i>
+          </button>
+        </div>
+
+        <div class="p-6 overflow-y-auto space-y-6 text-xs text-slate-700" id="modal-content">
+          <!-- Contenido inyectado dinámicamente -->
+        </div>
+
+        <div class="p-4 border-t border-slate-100 bg-slate-50 flex justify-end">
+          <button onclick="cerrarModal()" class="bg-slate-200 hover:bg-slate-300 text-slate-700 font-semibold px-4 py-2 rounded-lg text-xs transition-colors">
+            Cerrar Expediente
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="bg-white border-t border-slate-200 py-4 text-center text-xs text-slate-500">
+      <p>© 2026 Fundación de Desarrollo Comunitario de Guatemala. Sistema Oficial de Microcréditos.</p>
+    </footer>
+  </div>
+
+  <script>
+    const API_BASE = 'http://localhost:8082';
+    let sociedadesData = [];
+
+    async function cargarDatos() {
+      try {
+        // 1. Estadísticas Globales
+        const resStats = await fetch(`${API_BASE}/api/v1/admin/dashboard`);
+        if (resStats.ok) {
+          const stats = await resStats.json();
+          document.getElementById('stat-sociedades').innerText = stats.total_sociedades;
+          document.getElementById('stat-socias').innerText = stats.total_socias;
+          document.getElementById('stat-monto').innerText = `Q ${stats.total_credito_solicitado.toLocaleString('es-GT', { minimumFractionDigits: 2 })}`;
+          document.getElementById('stat-viables').innerText = `${stats.solicitudes_viables} viables`;
+        }
+
+        // 2. Listado de Sociedades
+        const resSoc = await fetch(`${API_BASE}/api/v1/admin/sociedades`);
+        if (resSoc.ok) {
+          sociedadesData = await resSoc.json();
+          renderTabla(sociedadesData);
+        }
+      } catch (e) {
+        console.error('Error cargando datos del backend:', e);
+      }
+    }
+
+    function renderTabla(lista) {
+      const tbody = document.getElementById('tabla-sociedades-body');
+      if (lista.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="7" class="px-5 py-8 text-center text-slate-400">No se encontraron sociedades registradas aún.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = lista.map(item => `
+        <tr class="hover:bg-slate-50 transition-colors">
+          <td class="px-5 py-4 font-bold text-slate-900">${item.nombre_sociedad}</td>
+          <td class="px-5 py-4 text-slate-600">${item.comunidad}</td>
+          <td class="px-5 py-4 text-slate-600">${item.municipio}, ${item.departamento}</td>
+          <td class="px-5 py-4 text-slate-600">${item.fecha_visita}</td>
+          <td class="px-5 py-4 text-center font-semibold text-slate-800">${item.total_socias}</td>
+          <td class="px-5 py-4 text-center">
+            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-100 text-emerald-800 border border-emerald-200">
+              <i class="fa-solid fa-circle-check mr-1 text-[9px]"></i> ${item.estado_sync}
+            </span>
+          </td>
+          <td class="px-5 py-4 text-right">
+            <button onclick="verDetalleSociedad('${item.id}')" class="bg-slate-100 hover:bg-slate-200 text-slate-700 px-3 py-1.5 rounded-lg font-semibold text-[11px] transition-colors">
+              <i class="fa-solid fa-eye mr-1"></i> Ver Detalle
+            </button>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    function filtrarTabla() {
+      const q = document.getElementById('filtro-busqueda').value.toLowerCase();
+      const filtrados = sociedadesData.filter(s => 
+        s.nombre_sociedad.toLowerCase().includes(q) || 
+        s.comunidad.toLowerCase().includes(q) ||
+        s.municipio.toLowerCase().includes(q)
+      );
+      renderTabla(filtrados);
+    }
+
+    async function verDetalleSociedad(sociedadId) {
+      // Como prototipo MVP mostramos el expediente de la socia registrada B1000000000000000000000000000001
+      try {
+        const res = await fetch(`${API_BASE}/api/v1/admin/socias/b10000000000000000000000000000001`);
+        if (res.ok) {
+          const socia = await res.json();
+          mostrarModalExpediente(socia);
+        } else {
+          alert('Expediente no disponible para esta sociedad.');
+        }
+      } catch (e) {
+        alert('Error al consultar el expediente: ' + e.message);
+      }
+    }
+
+    function mostrarModalExpediente(s) {
+      document.getElementById('modal-socia-nombre').innerText = s.nombre_completo;
+      document.getElementById('modal-socia-sub').innerText = `${s.nombre_sociedad} • ${s.comunidad}, ${s.municipio}`;
+
+      const modalContent = document.getElementById('modal-content');
+      modalContent.innerHTML = `
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 bg-slate-50 p-3.5 rounded-xl border border-slate-200">
+          <div><span class="text-slate-400 block text-[10px] uppercase">Edad</span><b>${s.edad} años</b></div>
+          <div><span class="text-slate-400 block text-[10px] uppercase">Teléfono</span><b>${s.telefono}</b></div>
+          <div><span class="text-slate-400 block text-[10px] uppercase">Modalidad</span><span class="bg-blue-100 text-blue-800 px-2 py-0.5 rounded text-[10px] font-bold">${s.modalidad_inversion}</span></div>
+          <div><span class="text-slate-400 block text-[10px] uppercase">Tipo Inversión</span><b>${s.tipo_inversion}</b></div>
+        </div>
+
+        <div>
+          <h4 class="font-bold text-slate-900 mb-2 border-b pb-1 text-xs uppercase tracking-wider text-slate-500">Plan de Inversión y Negocios (Anexo 5D2)</h4>
+          ${s.negocios.map(n => `
+            <div class="border border-slate-200 rounded-xl p-3.5 space-y-2 mb-3 bg-white">
+              <div class="flex justify-between items-center">
+                <h5 class="font-bold text-slate-800 text-xs">${n.nombre_negocio}</h5>
+                <span class="text-emerald-700 font-extrabold text-sm">Total: Q ${n.total_costos.toFixed(2)}</span>
+              </div>
+              <p class="text-slate-500 text-[11px]"><b>Frecuencia de venta:</b> ${n.frecuencia_venta} | <b>Ingreso estimado:</b> Q ${n.ingreso_por_venta.toFixed(2)}</p>
+              
+              <div class="grid grid-cols-3 gap-2 bg-slate-50 p-2.5 rounded-lg text-[11px] text-center">
+                <div><span class="text-slate-400 block text-[9px]">A. Inversión</span><b>Q ${n.total_inversion_a.toFixed(2)}</b></div>
+                <div><span class="text-slate-400 block text-[9px]">B. Insumos</span><b>Q ${n.total_insumos_b.toFixed(2)}</b></div>
+                <div><span class="text-slate-400 block text-[9px]">C. Otros Gastos</span><b>Q ${n.total_otros_c.toFixed(2)}</b></div>
+              </div>
+
+              ${n.que_hara_dinero ? `<p class="text-slate-600 text-[11px]"><b>Destino de fondos:</b> ${n.que_hara_dinero}</p>` : ''}
+            </div>
+          `).join('')}
+        </div>
+
+        ${s.evaluacion ? `
+          <div class="bg-emerald-50 border border-emerald-200 p-4 rounded-xl space-y-2">
+            <div class="flex justify-between items-center">
+              <span class="font-bold text-emerald-900 text-xs uppercase">Dictamen Preliminar de Viabilidad</span>
+              <span class="bg-emerald-600 text-white font-extrabold px-3 py-1 rounded-full text-xs">${s.evaluacion.dictamen_preliminar}</span>
+            </div>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-[11px] pt-1">
+              <div><i class="fa-solid fa-check text-emerald-600"></i> Gana dinero</div>
+              <div><i class="fa-solid fa-check text-emerald-600"></i> Residente</div>
+              <div><i class="fa-solid fa-check text-emerald-600"></i> Pago anterior</div>
+              <div><i class="fa-solid fa-check text-emerald-600"></i> Asistencia >= 9</div>
+            </div>
+            <p class="text-[10px] text-emerald-700">Evaluado en campo: ${s.evaluacion.evaluado_en}</p>
+          </div>
+        ` : ''}
+      `;
+
+      document.getElementById('modal-expediente').classList.remove('hidden');
+    }
+
+    function cerrarModal() {
+      document.getElementById('modal-expediente').classList.add('hidden');
+    }
+
+    window.onload = cargarDatos;
+  </script>
+</body>
+</html>
